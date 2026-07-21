@@ -6,7 +6,10 @@ import {
 } from "./constants";
 import type { IsolationForestOptions, ResolvedOptions } from "./types";
 
-/** Fills in defaults and validates ranges for user-supplied constructor options. */
+/**
+ * Fills in defaults and validates ranges for user-supplied constructor options.
+ * コンストラクタに渡されたオプションへデフォルト値を補完し範囲検証を行う。
+ */
 export function resolveOptions(options: IsolationForestOptions): ResolvedOptions {
   const resolved: ResolvedOptions = {
     nEstimators: options.nEstimators ?? DEFAULT_N_ESTIMATORS,

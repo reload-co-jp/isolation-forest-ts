@@ -14,6 +14,12 @@ import { assertFitted, validateTrainingData } from "./validation";
  * Anomalies are isolated by fewer random splits than normal points, so the
  * average path length to a point's leaf across many random trees serves as
  * an anomaly score without requiring labeled data or distance computation.
+ *
+ * Isolation Forest 異常検知器(Liu, Ting & Zhou, 2008)。
+ *
+ * 異常値は正常点より少ない無作為分割で分離される。よって多数の無作為木上での
+ * 葉までの平均パス長が、ラベル付きデータや距離計算を必要とせず異常スコアとして
+ * 機能する。
  */
 export class IsolationForest {
   private readonly options: ResolvedOptions;
@@ -26,7 +32,10 @@ export class IsolationForest {
     this.options = resolveOptions(options);
   }
 
-  /** Builds the forest from an array of equal-length feature vectors. */
+  /**
+   * Builds the forest from an array of equal-length feature vectors.
+   * 等長の特徴ベクトル配列から森を構築する。
+   */
   fit(data: number[][]): this {
     validateTrainingData(data);
 
@@ -36,6 +45,8 @@ export class IsolationForest {
 
     // Trees stop splitting once their expected depth matches a full binary
     // tree over the sample (log2 of the sample size), per Liu et al.
+    // Liu et al. に基づき、木はサンプルに対する完全二分木の期待深さ
+    // (サンプルサイズのlog2)に達したら分割を停止する。
     const heightLimit = Math.ceil(Math.log2(Math.max(this.sampleSizeUsed, 2)));
 
     this.trees = Array.from({ length: this.options.nEstimators }, () => {
@@ -53,6 +64,9 @@ export class IsolationForest {
    * Anomaly scores in [0, 1] for each input vector: values near 1 indicate
    * anomalies, values near 0 indicate normal points, ~0.5 indicates no
    * distinct anomalies in the sample.
+   *
+   * 各入力ベクトルの異常スコア [0, 1]。1に近いほど異常、0に近いほど正常、
+   * ~0.5はサンプル中に明確な異常がないことを示す。
    */
   score(data: number[][]): number[] {
     assertFitted(this.fitted);
@@ -65,17 +79,26 @@ export class IsolationForest {
     });
   }
 
-  /** Labels each input vector: -1 for anomalies, 1 for normal points. */
+  /**
+   * Labels each input vector: -1 for anomalies, 1 for normal points.
+   * 各入力ベクトルをラベル付け: -1が異常、1が正常。
+   */
   predict(data: number[][]): (1 | -1)[] {
     return this.score(data).map((s) => (s >= this.threshold ? -1 : 1));
   }
 
-  /** scikit-learn-style decision function: positive = normal, negative = anomaly. */
+  /**
+   * scikit-learn-style decision function: positive = normal, negative = anomaly.
+   * scikit-learn方式の決定関数: 正の値=正常、負の値=異常。
+   */
   decisionFunction(data: number[][]): number[] {
     return this.score(data).map((s) => this.threshold - s);
   }
 
-  /** Serializes the fitted forest to a JSON-safe plain object. */
+  /**
+   * Serializes the fitted forest to a JSON-safe plain object.
+   * 学習済み森をJSON化可能なプレーンオブジェクトへ変換する。
+   */
   toJSON(): SerializedForest {
     assertFitted(this.fitted);
     return {
@@ -87,7 +110,10 @@ export class IsolationForest {
     };
   }
 
-  /** Reconstructs a fitted forest previously produced by {@link toJSON}. */
+  /**
+   * Reconstructs a fitted forest previously produced by {@link toJSON}.
+   * {@link toJSON} が出力した学習済み森を復元する。
+   */
   static fromJSON(json: SerializedForest): IsolationForest {
     const forest = new IsolationForest(json.options);
     forest.trees = json.trees;
@@ -101,6 +127,10 @@ export class IsolationForest {
    * `"auto"` contamination uses a fixed default threshold. Otherwise, the
    * threshold is the training-data score quantile matching `contamination`,
    * so that fraction of the training set would be flagged as anomalies.
+   *
+   * contaminationが `"auto"` の場合は固定デフォルト閾値を使用。それ以外は
+   * `contamination` に対応する学習データのスコア分位点を閾値とし、その割合が
+   * 異常判定されるようにする。
    */
   private resolveThreshold(data: number[][]): number {
     if (this.options.contamination === "auto") {
