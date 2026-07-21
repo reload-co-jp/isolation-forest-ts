@@ -1,13 +1,59 @@
 {
   "name": "isolation-forest-ts",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "description": "Isolation Forest anomaly detection for TypeScript/Node.js",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
   },
-  "keywords": [],
-  "author": "",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "keywords": [
+    "isolation-forest",
+    "anomaly-detection",
+    "outlier-detection",
+    "machine-learning",
+    "unsupervised-learning"
+  ],
+  "author": "kixixixixi",
   "license": "ISC",
-  "packageManager": "pnpm@10.12.2"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reload-co-jp/isolation-forest-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/reload-co-jp/isolation-forest-ts/issues"
+  },
+  "homepage": "https://github.com/reload-co-jp/isolation-forest-ts#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@10.12.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
 }
