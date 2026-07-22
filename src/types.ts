@@ -2,7 +2,7 @@
  * User-facing configuration for {@link IsolationForest}.
  * {@link IsolationForest} の利用者向け設定。
  */
-export interface IsolationForestOptions {
+export type IsolationForestOptions = {
   /**
    * Number of isolation trees to build. Default: 100.
    * 構築する分離木の本数。デフォルト: 100。
@@ -32,44 +32,44 @@ export interface IsolationForestOptions {
    * 内部PRNGのシード値。再現性確保用。デフォルト: ランダム。
    */
   randomSeed?: number;
-}
+};
 
 /**
  * {@link IsolationForestOptions} with every field defaulted.
  * {@link IsolationForestOptions} の全項目にデフォルト値を適用したもの。
  */
-export interface ResolvedOptions {
+export type ResolvedOptions = {
   nEstimators: number;
   sampleSize: number;
   contamination: number | "auto";
   maxFeatures: number;
   randomSeed: number | undefined;
-}
+};
 
 /**
  * A leaf reached because the subsample was exhausted or the height limit was hit.
  * サブサンプル枯渇 or 高さ上限到達で生成される葉ノード。
  */
-export interface ExternalNode {
+export type ExternalNode = {
   type: "external";
   /**
    * Number of training points that landed in this leaf.
    * この葉に属する学習データ点数。
    */
   size: number;
-}
+};
 
 /**
  * A branch splitting on a single feature/threshold pair.
  * 特徴量/閾値の組で分岐する内部ノード。
  */
-export interface InternalNode {
+export type InternalNode = {
   type: "internal";
   splitFeature: number;
   splitValue: number;
   left: ITreeNode;
   right: ITreeNode;
-}
+};
 
 export type ITreeNode = InternalNode | ExternalNode;
 
@@ -77,7 +77,7 @@ export type ITreeNode = InternalNode | ExternalNode;
  * JSON-safe representation of a fitted {@link IsolationForest}.
  * 学習済み {@link IsolationForest} のJSON化可能な表現。
  */
-export interface SerializedForest {
+export type SerializedForest = {
   version: string;
   options: ResolvedOptions;
   /**
@@ -91,4 +91,4 @@ export interface SerializedForest {
    */
   threshold: number;
   trees: ITreeNode[];
-}
+};
