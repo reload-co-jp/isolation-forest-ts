@@ -19,5 +19,6 @@ function harmonicNumber(i: number): number {
  */
 export function averagePathLengthNormalization(n: number): number {
   if (n <= 1) return 0;
+  if (n === 2) return 1;
   return 2 * harmonicNumber(n - 1) - (2 * (n - 1)) / n;
 }
