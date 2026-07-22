@@ -2,13 +2,10 @@ import { describe, expect, it } from "vitest";
 import { averagePathLengthNormalization } from "../src/normalization";
 
 describe("averagePathLengthNormalization", () => {
-  it("returns 0 for n <= 0", () => {
+  it("returns 0 for n <= 1", () => {
     expect(averagePathLengthNormalization(0)).toBe(0);
     expect(averagePathLengthNormalization(-5)).toBe(0);
-  });
-
-  it("returns 1 for n === 1", () => {
-    expect(averagePathLengthNormalization(1)).toBe(1);
+    expect(averagePathLengthNormalization(1)).toBe(0);
   });
 
   it("matches the known c(n) formula for n > 1", () => {

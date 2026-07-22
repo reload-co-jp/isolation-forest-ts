@@ -18,7 +18,6 @@ function harmonicNumber(i: number): number {
  * スケーリングに使用する。
  */
 export function averagePathLengthNormalization(n: number): number {
-  if (n <= 0) return 0;
-  if (n === 1) return 1;
+  if (n <= 1) return 0;
   return 2 * harmonicNumber(n - 1) - (2 * (n - 1)) / n;
 }
