@@ -19,6 +19,13 @@ function harmonicNumber(i: number): number {
  */
 export function averagePathLengthNormalization(n: number): number {
   if (n <= 1) return 0;
+  // n === 2 is special-cased because the harmonic-number approximation is
+  // inaccurate at this size (H(1) ≈ 0.577 vs. the true value 1), so the
+  // general formula below would otherwise return ≈ 0.154 instead of the
+  // paper/sklearn-mandated 1.
+  // n === 2 は特別扱い。この点で調和数近似が不正確(H(1) ≈ 0.577、真値は1)
+  // となり、下の一般式では論文/sklearnが定める1でなく約0.154を返して
+  // しまうため。
   if (n === 2) return 1;
   return 2 * harmonicNumber(n - 1) - (2 * (n - 1)) / n;
 }

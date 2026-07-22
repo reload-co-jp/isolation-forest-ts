@@ -45,11 +45,17 @@ For a point `x`: / 点 `x` について:
    ここで `n = sampleSize`、`c(n)` は平均パス長の正規化項:
 
    ```
-   c(n) = 2 * H(n - 1) - (2 * (n - 1) / n)     for n > 1
-   c(n) = 1                                     for n == 1
-   c(n) = 0                                     for n <= 0
+   c(n) = 2 * H(n - 1) - (2 * (n - 1) / n)     for n > 2
+   c(n) = 1                                     for n == 2
+   c(n) = 0                                     for n <= 1
    H(i) = ln(i) + Euler-Mascheroni constant (≈ 0.5772156649)
    ```
+
+   `c(2)` is special-cased to the paper's exact value rather than the general
+   formula, because the harmonic-number approximation above is inaccurate at
+   this size.
+   `c(2)` は一般式でなく論文の厳密値を特別に用いる。上記の調和数近似は
+   このサイズで不正確なため。
 
 4. Interpretation of `s`: / `s` の解釈:
    - `s` close to `1` → anomaly / `1` に近い → 異常

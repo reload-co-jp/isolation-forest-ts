@@ -1,10 +1,11 @@
 import { DEFAULT_THRESHOLD, SERIALIZATION_VERSION } from "./constants";
-import { computePathLength, buildTree } from "./iTree";
 import { averagePathLengthNormalization } from "./normalization";
 import { resolveOptions } from "./options";
 import { createRandom } from "./random";
 import { sampleFeatureIndices, sampleRows } from "./sampling";
 import { quantileScoreThreshold } from "./thresholds";
+import { buildTree } from "./tree/build";
+import { computePathLength } from "./tree/pathLength";
 import type { IsolationForestOptions, ITreeNode, ResolvedOptions, SerializedForest } from "./types";
 import { assertFitted, validateTrainingData } from "./validation";
 
@@ -37,18 +38,23 @@ export class IsolationForest {
    * 等長の特徴ベクトル配列から森を構築する。
    */
   fit(data: number[][]): this {
+    // 1. Validate input: every row must be a numeric vector of the same length.
     validateTrainingData(data);
 
     const rand = createRandom(this.options.randomSeed);
     const numFeatures = data[0].length;
+    // 2. Each tree sees at most `sampleSize` points, never more than the
+    //    training set itself.
     this.sampleSizeUsed = Math.min(this.options.sampleSize, data.length);
 
-    // Trees stop splitting once their expected depth matches a full binary
+    // 3. Trees stop splitting once their expected depth matches a full binary
     // tree over the sample (log2 of the sample size), per Liu et al.
     // Liu et al. に基づき、木はサンプルに対する完全二分木の期待深さ
     // (サンプルサイズのlog2)に達したら分割を停止する。
     const heightLimit = Math.ceil(Math.log2(Math.max(this.sampleSizeUsed, 2)));
 
+    // 4. Build the forest: each tree gets its own random subsample of rows
+    //    and its own random subset of features (feature bagging).
     this.trees = Array.from({ length: this.options.nEstimators }, () => {
       const sample = sampleRows(data, this.sampleSizeUsed, rand);
       const featureIndices = sampleFeatureIndices(numFeatures, this.options.maxFeatures, rand);
@@ -56,6 +62,7 @@ export class IsolationForest {
     });
 
     this.fitted = true;
+    // 5. Derive the predict() threshold from the trained forest's own scores.
     this.threshold = this.resolveThreshold(data);
     return this;
   }
@@ -70,11 +77,15 @@ export class IsolationForest {
    */
   score(data: number[][]): number[] {
     assertFitted(this.fitted);
+    // c(sampleSizeUsed): normalization term shared by every point, so it is
+    // computed once here rather than inside the per-point loop below.
     const normalization = averagePathLengthNormalization(this.sampleSizeUsed);
 
     return data.map((point) => {
+      // Average h(x) across every tree in the forest.
       const totalPathLength = this.trees.reduce((sum, tree) => sum + computePathLength(point, tree, 0), 0);
       const averagePathLength = totalPathLength / this.trees.length;
+      // s(x, n) = 2 ^ ( -E[h(x)] / c(n) ) — see README "Scoring" section.
       return Math.pow(2, -averagePathLength / normalization);
     });
   }
